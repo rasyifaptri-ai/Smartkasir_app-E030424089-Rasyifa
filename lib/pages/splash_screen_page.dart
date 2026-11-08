@@ -74,7 +74,7 @@ class _SplashScreenPageState extends State<SplashScreenPage> {
   Widget build(BuildContext context) {
     // Komponen/Widget Scaffold: Layar penuh dengan latar belakang warna biru navy seragam kasir
     return Scaffold(
-      backgroundColor: const Color(0xFF1E3A8A), // Deklarasi warna latar belakang: Biru Navy Elegan
+      backgroundColor: const Color.fromARGB(255, 199, 182, 141), // Deklarasi warna latar belakang: Biru Navy Elegan
       // Komponen/Widget Center: Memposisikan seluruh komponen tepat di tengah layar secara vertikal & horizontal
       body: Center(
         // Komponen/Widget Column: Menyusun logo, judul, indikator putar, dan timer secara vertikal

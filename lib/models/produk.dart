@@ -1,77 +1,116 @@
-// Blueprint / Struktur Data (Model) untuk merepresentasikan entitas barang dagangan kasir
+// Blueprint / Struktur Data (Model) entitas produk kasir ritel SmartKasir
 class Produk {
-  // --- DEKLARASI VARIABEL ATRIBUT MODEL (PROPERTIES) ---
-  final int id; // Kunci unik identitas produk (Immutable/Tetap)
-  final String nama; // Nama barang dagangan
-  final String kategori; // Kelompok kategori: Makanan / Minuman / Snack
-  final double harga; // Harga jual satuan dalam Rupiah
-  final int stok; // Sisa jumlah persediaan unit barang di toko
-  final String gambarUrl; // Tautan URL foto produk dari internet
-  final int diskonPersen; // Nilai promo potongan harga dalam persen
+  // DEKLARASI VARIABEL ATRIBUT MODEL
+  final int? id; // ID produk (Nullable karena digenerate otomatis oleh SQLite via AUTOINCREMENT)[cite: 4]
+  final String kodeProduk; // Kode unik produk / SKU / Barcode kasir[cite: 4]
+  final String nama; // Nama barang dagangan[cite: 4]
+  final String kategori; // Kelompok produk: Makanan / Minuman / Snack[cite: 4]
+  final double hargaBeli; // Harga beli modal / HPP[cite: 4]
+  final double hargaJual; // Harga jual kasir kepada konsumen[cite: 4]
+  final int stok; // Sisa kuantitas fisik barang di toko[cite: 4]
+  final String gambarUrl; // URL foto atau path lokal gambar produk[cite: 4]
+  final int diskonPersen; // Persentase promo diskon kasir (default 0)[cite: 4]
 
-  // Konstruktor konstan: Membuat objek Produk baru dengan parameter wajib
+  // Konstruktor konstan dengan parameter wajib (required) dan opsional (default)
   const Produk({
-    required this.id,
+    this.id,
+    required this.kodeProduk,
     required this.nama,
     required this.kategori,
-    required this.harga,
+    required this.hargaBeli,
+    required this.hargaJual,
     required this.stok,
     required this.gambarUrl,
-    this.diskonPersen = 0, // Nilai default 0 jika tidak ada promo diskon
+    this.diskonPersen = 0,
   });
+
+  // --- METODE SERIALISASI (DART OBJECT -> SQLITE ROW MAP) ---
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'kode_produk': kodeProduk,
+      'nama_produk': nama,
+      'kategori': kategori,
+      'harga_beli': hargaBeli,
+      'harga_jual': hargaJual,
+      'stok': stok,
+      'gambar_path': gambarUrl,
+      'diskon_persen': diskonPersen,
+      'created_at': DateTime.now().toIso8601String(),
+    };
+  }
+
+  // --- METODE DESERIALISASI (SQLITE ROW MAP -> DART OBJECT) ---
+  factory Produk.fromMap(Map<String, dynamic> map) {
+    return Produk(
+      id: map['id'] as int?,
+      kodeProduk: map['kode_produk'] as String,
+      nama: map['nama_produk'] as String,
+      kategori: map['kategori'] as String,
+      hargaBeli: (map['harga_beli'] as num).toDouble(),
+      hargaJual: (map['harga_jual'] as num).toDouble(),
+      stok: map['stok'] as int,
+      gambarUrl: map['gambar_path'] as String? ?? '',
+      diskonPersen: map['diskon_persen'] as int? ?? 0,
+    );
+  }
 }
 
-// --- DEKLARASI VARIABEL LIST KOLEKSI DATA DUMMY PRODUK ---
-// Kumpulan objek produk untuk simulasi transaksi katalog kasir tanpa database
-final List<Produk> daftarProdukDummy = [
+// --- DATA SEEDING AWAL PRODUK BAWAAN SMARTKASIR ---
+final List<Produk> produkAwalSQLite = [
   const Produk(
-    id: 1,
+    kodeProduk: 'PRD-001',
     nama: 'Kopi Susu Gula Aren 250ml',
     kategori: 'Minuman',
-    harga: 18000,
+    hargaBeli: 10000,
+    hargaJual: 18000,
     stok: 24,
-    gambarUrl: 'https://images.unsplash.com/photo-1541167760496-1628856ab772?w=300',
-  diskonPersen: 20, // Menambahkan diskon promo 20% khusus produk ini
-),
+    gambarUrl: 'https://images.unsplash.com/photo-1541167760496-1628856ab772?w=500',
+  ),
   const Produk(
-    id: 2,
+    kodeProduk: 'PRD-002',
     nama: 'Roti Bakar Cokelat Keju',
     kategori: 'Makanan',
-    harga: 15000,
-    stok: 5, // Persediaan menipis/kritis (<= 5) -> Badge warna kuning
-    gambarUrl: 'https://images.unsplash.com/photo-1584776296944-ab6fb57b0bdd?w=300',
+    hargaBeli: 8000,
+    hargaJual: 15000,
+    stok: 5,
+    gambarUrl: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=500',
   ),
   const Produk(
-    id: 3,
+    kodeProduk: 'PRD-003',
     nama: 'Matcha Latte Ice',
     kategori: 'Minuman',
-    harga: 22000,
-    stok: 0, // Persediaan habis (== 0) -> Badge merah & tombol dinonaktifkan
-    gambarUrl: 'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=300',
+    hargaBeli: 12000,
+    hargaJual: 22000,
+    stok: 0,
+    gambarUrl: 'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=500',
   ),
   const Produk(
-    id: 4,
+    kodeProduk: 'PRD-004',
     nama: 'Nasi Goreng Banjar Spesial',
     kategori: 'Makanan',
-    harga: 25000,
-    stok: 12, // Persediaan aman
-    gambarUrl: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=300',
-    diskonPersen: 10, // Memiliki promo diskon 10%
+    hargaBeli: 15000,
+    hargaJual: 25000,
+    stok: 12,
+    gambarUrl: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=500',
+    diskonPersen: 10,
   ),
   const Produk(
-    id: 5,
-    nama: 'Kentang Goreng Crispy',
+    kodeProduk: 'PRD-005',
+    nama: 'Keripik Singkong Pedas Manis',
     kategori: 'Snack',
-    harga: 12000,
-    stok: 18,
-    gambarUrl: 'https://images.unsplash.com/photo-1576107232684-1279f3908594?w=300',
+    hargaBeli: 6000,
+    hargaJual: 12000,
+    stok: 30,
+    gambarUrl: 'https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=500',
   ),
   const Produk(
-    id: 6,
-    nama: 'Air Mineral Botol 600ml',
-    kategori: 'Minuman',
-    harga: 5000,
-    stok: 40,
-    gambarUrl: 'https://images.unsplash.com/photo-1523362628745-0c100150b504?w=300',
+    kodeProduk: 'PRD-006',
+    nama: 'Pisang Goreng Pasir Crispy',
+    kategori: 'Snack',
+    hargaBeli: 7000,
+    hargaJual: 14000,
+    stok: 8,
+    gambarUrl: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=500',
   ),
 ];
