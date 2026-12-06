@@ -1,11 +1,10 @@
 
-// Layar Transaksi Kasir POS (Point of Sale) & Keranjang Belanja Dinamis SmartKasir
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/database_helper.dart';
+import '../helpers/thermal_receipt_helper.dart';
 import '../models/produk.dart';
 import '../models/pelanggan.dart';
 import '../models/cart_item.dart';
@@ -40,6 +39,7 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
     'Minuman',
     'Snack',
   ];
+
   final _searchController = TextEditingController();
   String _keywordPencarian = '';
 
@@ -75,27 +75,25 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
     final pelangganList =
         await DatabaseHelper.instance.getAllPelanggan();
 
-    if (!mounted) return;
-
     setState(() {
-      _activeCashierId = prefs.getInt('active_cashier_id') ?? 1;
+      _activeCashierId = prefs.getInt('id_kasir_aktif') ?? 1;
       _activeCashierName =
-          prefs.getString('active_cashier_name') ?? 'Ahmad Kasir';
+          prefs.getString('nama_kasir_aktif') ?? 'Ahmad Kasir';
       _daftarPelanggan = pelangganList;
     });
   }
 
   // Memuat katalog produk dari basis data SQLite
   void _muatKatalogProduk() {
-    if (!mounted) return;
-
     setState(() {
       if (_keywordPencarian.isNotEmpty) {
         _produkFuture =
             DatabaseHelper.instance.searchProduk(_keywordPencarian);
       } else {
-        _produkFuture = DatabaseHelper.instance
-            .getProdukByKategori(_kategoriList[_kategoriTerpilih]);
+        _produkFuture =
+            DatabaseHelper.instance.getProdukByKategori(
+          _kategoriList[_kategoriTerpilih],
+        );
       }
     });
   }
@@ -302,9 +300,7 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                           ),
                         ],
                         onChanged: (val) {
-                          setState(() {
-                            _pelangganTerpilih = val;
-                          });
+                          setState(() => _pelangganTerpilih = val);
                         },
                       ),
                     ),
@@ -331,10 +327,11 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                         icon: const Icon(Icons.clear, size: 18),
                         onPressed: () {
                           _searchController.clear();
+
                           setState(() {
                             _keywordPencarian = '';
+                            _muatKatalogProduk();
                           });
-                          _muatKatalogProduk();
                         },
                       )
                     : null,
@@ -353,8 +350,8 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
               onChanged: (val) {
                 setState(() {
                   _keywordPencarian = val;
+                  _muatKatalogProduk();
                 });
-                _muatKatalogProduk();
               },
             ),
           ),
@@ -388,8 +385,8 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                           _kategoriTerpilih = index;
                           _searchController.clear();
                           _keywordPencarian = '';
+                          _muatKatalogProduk();
                         });
-                        _muatKatalogProduk();
                       }
                     },
                   ),
@@ -650,7 +647,9 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
       isScrollControlled: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(20),
+        ),
       ),
       builder: (context) {
         return StatefulBuilder(
@@ -754,6 +753,8 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                                       onPressed: () {
                                         _kurangiDariCart(item.produk.id!);
                                         setModalState(() {});
+                                        setState(() {});
+
                                         if (_cart.isEmpty) {
                                           Navigator.pop(context);
                                         }
@@ -774,6 +775,7 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                                       onPressed: () {
                                         _tambahKeCart(item.produk);
                                         setModalState(() {});
+                                        setState(() {});
                                       },
                                     ),
                                     IconButton(
@@ -786,6 +788,8 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                                       onPressed: () {
                                         _hapusItemCart(item.produk.id!);
                                         setModalState(() {});
+                                        setState(() {});
+
                                         if (_cart.isEmpty) {
                                           Navigator.pop(context);
                                         }
@@ -1062,9 +1066,8 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: isLunas
-                        ? const Color(0xFF1E3A8A)
-                        : Colors.grey,
+                    backgroundColor:
+                        isLunas ? const Color(0xFF1E3A8A) : Colors.grey,
                   ),
                   onPressed: !isLunas
                       ? null
@@ -1086,9 +1089,7 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
           },
         );
       },
-    ).then((_) {
-      bayarController.dispose();
-    });
+    );
   }
 
   // Menyimpan transaksi ke SQLite dan memotong stok otomatis
@@ -1114,12 +1115,15 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
         nominalKembali: kembali,
         metodePembayaran: metode,
         statusTransaksi: 'SELESAI',
+        namaKaryawan: _activeCashierName,
+        namaPelanggan:
+            _pelangganTerpilih?.namaPelanggan ?? 'Pelanggan Umum',
       );
 
       // Buat list Detail Transaksi
       final details = _cart.values.map((item) {
         return DetailTransaksi(
-          idTransaksi: 0, // Akan diisi otomatis oleh DatabaseHelper.instance.simpanTransaksi
+          idTransaksi: 0,
           idProduk: item.produk.id!,
           namaProduk: item.produk.nama,
           hargaSatuan: item.produk.hargaJual,
@@ -1197,6 +1201,24 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
               ],
             ),
             actions: [
+              // [BARU MINGGU 15]: Tombol Preview & Cetak Struk Thermal 58mm (ESC/POS)
+              OutlinedButton.icon(
+                icon: const Icon(Icons.print_outlined, size: 18),
+                label: const Text('Struk Thermal 58mm'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFF1E3A8A),
+                  side: const BorderSide(
+                    color: Color(0xFF1E3A8A),
+                  ),
+                ),
+                onPressed: () {
+                  ThermalReceiptHelper.showThermalPreviewDialog(
+                    context,
+                    transaksi: trx,
+                    details: details,
+                  );
+                },
+              ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF1E3A8A),
@@ -1204,7 +1226,7 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                 onPressed: () {
                   Navigator.pop(ctx);
                   _resetCart();
-                  _muatKatalogProduk(); // Refresh stok katalog produk
+                  _muatKatalogProduk();
                 },
                 child: const Text(
                   'Transaksi Baru',

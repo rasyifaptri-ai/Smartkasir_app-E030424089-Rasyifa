@@ -1,5 +1,5 @@
 
- // Mengimpor pustaka dasar Flutter, SQLite, dan path
+// Mengimpor pustaka dasar Flutter, SQLite, dan path
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
@@ -36,7 +36,7 @@ class DatabaseHelper {
       return await databaseFactory.openDatabase(
         filePath,
         options: OpenDatabaseOptions(
-          version: 4, // Versi 4: Mendukung transaksi penjualan POS & detail rincian
+          version: 4,
           onCreate: _createDB,
           onUpgrade: _onUpgradeDB,
         ),
@@ -59,9 +59,8 @@ class DatabaseHelper {
   Future<void> _seedProdukAwal(Database db) async {
     try {
       final count = Sqflite.firstIntValue(
-            await db.rawQuery('SELECT COUNT(*) FROM produk'),
-          ) ??
-          0;
+        await db.rawQuery('SELECT COUNT(*) FROM produk'),
+      ) ?? 0;
 
       if (count == 0) {
         for (final produk in produkAwalSQLite) {
@@ -142,7 +141,8 @@ class DatabaseHelper {
         harga_satuan REAL NOT NULL,
         jumlah_qty INTEGER NOT NULL,
         subtotal REAL NOT NULL,
-        FOREIGN KEY (id_transaksi) REFERENCES transaksi (id) ON DELETE CASCADE
+        FOREIGN KEY (id_transaksi)
+          REFERENCES transaksi (id) ON DELETE CASCADE
       )
     ''');
 
@@ -169,7 +169,7 @@ class DatabaseHelper {
       VALUES (
         'CUST-001', 'Warung Bu Siti', '081234567890',
         'Jl. Hasan Basri No. 12, Banjarmasin',
-        -3.298280, 114.588820, '2026-11-01 09:00:00'
+        3.298280, 114.588820, '2026-11-01 09:00:00'
       )
     ''');
 
@@ -181,7 +181,7 @@ class DatabaseHelper {
       VALUES (
         'CUST-002', 'Budi Santoso', '085712345678',
         'Jl. Kayu Tangi II No. 45, Banjarmasin',
-        -3.295410, 114.582150, '2026-11-02 10:30:00'
+        3.295410, 114.582150, '2026-11-02 10:30:00'
       )
     ''');
 
@@ -216,7 +216,9 @@ class DatabaseHelper {
           id_transaksi, id_produk, nama_produk,
           harga_satuan, jumlah_qty, subtotal
         )
-        VALUES ($idT1, 1, 'Kopi Susu Gula Aren 250ml', 18000, 1, 18000)
+        VALUES (
+          $idT1, 1, 'Kopi Susu Gula Aren 250ml', 18000, 1, 18000
+        )
       ''');
 
       await db.rawInsert('''
@@ -224,7 +226,9 @@ class DatabaseHelper {
           id_transaksi, id_produk, nama_produk,
           harga_satuan, jumlah_qty, subtotal
         )
-        VALUES ($idT1, 2, 'Roti Bakar Cokelat Keju', 15000, 1, 15000)
+        VALUES (
+          $idT1, 2, 'Roti Bakar Cokelat Keju', 15000, 1, 15000
+        )
       ''');
 
       // Transaksi 2
@@ -245,7 +249,9 @@ class DatabaseHelper {
           id_transaksi, id_produk, nama_produk,
           harga_satuan, jumlah_qty, subtotal
         )
-        VALUES ($idT2, 4, 'Air Mineral 600ml', 5000, 1, 5000)
+        VALUES (
+          $idT2, 4, 'Air Mineral 600ml', 5000, 1, 5000
+        )
       ''');
 
       await db.rawInsert('''
@@ -253,7 +259,9 @@ class DatabaseHelper {
           id_transaksi, id_produk, nama_produk,
           harga_satuan, jumlah_qty, subtotal
         )
-        VALUES ($idT2, 5, 'Keripik Kentang Balado 100g', 12000, 2, 24000)
+        VALUES (
+          $idT2, 5, 'Keripik Kentang Balado 100g', 12000, 2, 24000
+        )
       ''');
     } catch (_) {}
   }
@@ -293,9 +301,8 @@ class DatabaseHelper {
       ''');
 
       final countKaryawan = Sqflite.firstIntValue(
-            await db.rawQuery('SELECT COUNT(*) FROM karyawan'),
-          ) ??
-          0;
+        await db.rawQuery('SELECT COUNT(*) FROM karyawan'),
+      ) ?? 0;
 
       if (countKaryawan == 0) {
         await db.rawInsert('''
@@ -325,9 +332,8 @@ class DatabaseHelper {
       ''');
 
       final countPelanggan = Sqflite.firstIntValue(
-            await db.rawQuery('SELECT COUNT(*) FROM pelanggan'),
-          ) ??
-          0;
+        await db.rawQuery('SELECT COUNT(*) FROM pelanggan'),
+      ) ?? 0;
 
       if (countPelanggan == 0) {
         await db.rawInsert('''
@@ -338,7 +344,7 @@ class DatabaseHelper {
           VALUES (
             'CUST-001', 'Warung Bu Siti', '081234567890',
             'Jl. Hasan Basri No. 12, Banjarmasin',
-            -3.298280, 114.588820, '2026-11-01 09:00:00'
+            3.298280, 114.588820, '2026-11-01 09:00:00'
           )
         ''');
 
@@ -350,7 +356,7 @@ class DatabaseHelper {
           VALUES (
             'CUST-002', 'Budi Santoso', '085712345678',
             'Jl. Kayu Tangi II No. 45, Banjarmasin',
-            -3.295410, 114.582150, '2026-11-02 10:30:00'
+            3.295410, 114.582150, '2026-11-02 10:30:00'
           )
         ''');
       }
@@ -383,14 +389,14 @@ class DatabaseHelper {
           harga_satuan REAL NOT NULL,
           jumlah_qty INTEGER NOT NULL,
           subtotal REAL NOT NULL,
-          FOREIGN KEY (id_transaksi) REFERENCES transaksi (id) ON DELETE CASCADE
+          FOREIGN KEY (id_transaksi)
+            REFERENCES transaksi (id) ON DELETE CASCADE
         )
       ''');
 
       final countTrx = Sqflite.firstIntValue(
-            await db.rawQuery('SELECT COUNT(*) FROM transaksi'),
-          ) ??
-          0;
+        await db.rawQuery('SELECT COUNT(*) FROM transaksi'),
+      ) ?? 0;
 
       if (countTrx == 0) {
         await _seedTransaksiAwal(db);
@@ -427,14 +433,20 @@ class DatabaseHelper {
           subtotal: item.subtotal,
         );
 
-        await txn.insert('detail_transaksi', detailWithId.toMap());
+        await txn.insert(
+          'detail_transaksi',
+          detailWithId.toMap(),
+        );
 
         // Pemotongan stok otomatis di tabel produk
-        await txn.rawUpdate('''
+        await txn.rawUpdate(
+          '''
           UPDATE produk
           SET stok = stok - ?
           WHERE id = ?
-        ''', [item.jumlahQty, item.idProduk]);
+          ''',
+          [item.jumlahQty, item.idProduk],
+        );
       }
 
       return idTransaksi;
@@ -460,7 +472,9 @@ class DatabaseHelper {
   }
 
   // Mengambil seluruh item rincian belanja berdasarkan ID faktur transaksi induk
-  Future<List<DetailTransaksi>> getDetailTransaksi(int idTransaksi) async {
+  Future<List<DetailTransaksi>> getDetailTransaksi(
+    int idTransaksi,
+  ) async {
     final db = await instance.database;
 
     final result = await db.query(
@@ -481,14 +495,17 @@ class DatabaseHelper {
     final todayPrefix =
         '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
 
-    final result = await db.rawQuery('''
+    final result = await db.rawQuery(
+      '''
       SELECT
         COALESCE(SUM(total_belanja), 0) AS total_omzet,
         COUNT(*) AS total_transaksi,
         COALESCE(SUM(total_item), 0) AS total_item_terjual
       FROM transaksi
       WHERE tanggal_transaksi LIKE ?
-    ''', ['$todayPrefix%']);
+      ''',
+      ['$todayPrefix%'],
+    );
 
     if (result.isNotEmpty) {
       return {
@@ -513,16 +530,43 @@ class DatabaseHelper {
     final dateCode =
         '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
 
-    final result = await db.rawQuery('''
+    final result = await db.rawQuery(
+      '''
       SELECT COUNT(*) AS count_today
       FROM transaksi
       WHERE nomor_faktur LIKE ?
-    ''', ['INV-$dateCode-%']);
+      ''',
+      ['INV-$dateCode-%'],
+    );
 
     final count = (result[0]['count_today'] as int? ?? 0) + 1;
     final counterStr = count.toString().padLeft(3, '0');
 
     return 'INV-$dateCode-$counterStr';
+  }
+
+  // [BARU MINGGU 15]: Kueri agregasi analitik Top Produk Terlaris dari tabel detail_transaksi
+  Future<List<Map<String, dynamic>>> getTopProdukTerlaris({
+    int limit = 5,
+  }) async {
+    final db = await instance.database;
+
+    final result = await db.rawQuery(
+      '''
+      SELECT
+        id_produk,
+        nama_produk,
+        COALESCE(SUM(jumlah_qty), 0) AS total_qty,
+        COALESCE(SUM(subtotal), 0) AS total_omzet
+      FROM detail_transaksi
+      GROUP BY id_produk, nama_produk
+      ORDER BY total_qty DESC, total_omzet DESC
+      LIMIT ?
+      ''',
+      [limit],
+    );
+
+    return result;
   }
 
   // ==========================================
@@ -536,7 +580,11 @@ class DatabaseHelper {
 
   Future<List<Produk>> getAllProduk() async {
     final db = await instance.database;
-    final result = await db.query('produk', orderBy: 'id DESC');
+
+    final result = await db.query(
+      'produk',
+      orderBy: 'id DESC',
+    );
 
     return result.map((json) => Produk.fromMap(json)).toList();
   }
@@ -601,7 +649,11 @@ class DatabaseHelper {
 
   Future<List<Karyawan>> getAllKaryawan() async {
     final db = await instance.database;
-    final result = await db.query('karyawan', orderBy: 'id ASC');
+
+    final result = await db.query(
+      'karyawan',
+      orderBy: 'id ASC',
+    );
 
     return result.map((json) => Karyawan.fromMap(json)).toList();
   }
@@ -638,7 +690,11 @@ class DatabaseHelper {
 
   Future<List<Pelanggan>> getAllPelanggan() async {
     final db = await instance.database;
-    final result = await db.query('pelanggan', orderBy: 'id DESC');
+
+    final result = await db.query(
+      'pelanggan',
+      orderBy: 'id DESC',
+    );
 
     return result.map((json) => Pelanggan.fromMap(json)).toList();
   }
@@ -681,9 +737,8 @@ class DatabaseHelper {
     final db = await instance.database;
 
     final count = Sqflite.firstIntValue(
-          await db.rawQuery('SELECT COUNT(*) FROM pelanggan'),
-        ) ??
-        0;
+      await db.rawQuery('SELECT COUNT(*) FROM pelanggan'),
+    ) ?? 0;
 
     return count;
   }

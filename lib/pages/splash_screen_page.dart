@@ -1,3 +1,4 @@
+
 // Mengimpor pustaka kontrol waktu dan timer asinkron bawaan bahasa Dart
 import 'dart:async';
 // Mengimpor pustaka antarmuka Material Design utama Flutter
@@ -17,8 +18,8 @@ class SplashScreenPage extends StatefulWidget {
 class _SplashScreenPageState extends State<SplashScreenPage> {
   // --- DEKLARASI VARIABEL STATE & TIMER ---
   // Deklarasi variabel durasi hitung mundur dalam satuan detik (Nilai awal: 10 detik penuh)
-  int _durasiDetik = 10; 
-  
+  int _durasiDetik = 10;
+
   // Deklarasi variabel objek timer asinkron (Nullable '?' karena belum dibuat saat kelas diinisialisasi)
   Timer? _timer;
 
@@ -41,7 +42,7 @@ class _SplashScreenPageState extends State<SplashScreenPage> {
         setState(() {
           _durasiDetik--; // Operasi decrement (mengurangi nilai variabel _durasiDetik sebanyak 1)
         });
-      } 
+      }
       // Percabangan Kondisi 2: Jika waktu durasi telah habis (mencapai angka 1 / selesai)
       else {
         _timer?.cancel(); // Menghentikan perulangan objek timer agar tidak berjalan lagi
@@ -72,56 +73,53 @@ class _SplashScreenPageState extends State<SplashScreenPage> {
   // Method build: Merender tata letak visual halaman pembuka Splash Screen
   @override
   Widget build(BuildContext context) {
-    // Komponen/Widget Scaffold: Layar penuh dengan latar belakang warna biru navy seragam kasir
+    // Komponen/Widget Scaffold: Layar penuh dengan latar belakang warna
     return Scaffold(
-      backgroundColor: const Color.fromARGB(255, 199, 182, 141), // Deklarasi warna latar belakang: Biru Navy Elegan
+      backgroundColor: const Color.fromARGB(255, 199, 182, 141),
       // Komponen/Widget Center: Memposisikan seluruh komponen tepat di tengah layar secara vertikal & horizontal
       body: Center(
         // Komponen/Widget Column: Menyusun logo, judul, indikator putar, dan timer secara vertikal
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center, // Perataan tengah vertikal
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             // =====================================================================
             // BAGIAN 1: LOGO APLIKASI SMARTKASIR BERELEVASI
             // =====================================================================
-            // Komponen/Widget Container: Wadah lingkaran putih dengan bayangan elevasi
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
                 color: Colors.white,
-                shape: BoxShape.circle, // Bentuk wadah bulat/lingkaran sempurna
+                shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.2), // Bayangan hitam semi-transparan
+                    // Perbaikan: menggunakan withValues agar tidak deprecated
+                    color: Colors.black.withValues(alpha: 0.2),
                     blurRadius: 15,
                     offset: const Offset(0, 5),
                   ),
                 ],
               ),
-              // Komponen/Widget Icon: Ikon mesin kasir kasir berukuran besar
               child: const Icon(
                 Icons.point_of_sale_rounded,
                 size: 72,
-                color: Color(0xFF1E3A8A), // Warna ikon serasi dengan warna tema (Biru Navy)
+                color: Color(0xFF1E3A8A),
               ),
             ),
-            const SizedBox(height: 24), // Jarak pemisah vertikal 24 piksel
+            const SizedBox(height: 24),
 
             // =====================================================================
             // BAGIAN 2: IDENTITAS & TAGLINE PRODUK DIGITAL
             // =====================================================================
-            // Komponen/Widget Text: Nama aplikasi dengan penataan huruf profesional
             const Text(
               'SmartKasir',
               style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
-                letterSpacing: 1.2, // Jarak renggang antar huruf modern
+                letterSpacing: 1.2,
               ),
             ),
-            const SizedBox(height: 6), // Jarak spasi 6 piksel
-            // Komponen/Widget Text: Slogan deskripsi aplikasi
+            const SizedBox(height: 6),
             const Text(
               'Aplikasi Kasir Point of Sale Digital',
               style: TextStyle(
@@ -129,35 +127,38 @@ class _SplashScreenPageState extends State<SplashScreenPage> {
                 color: Colors.white70,
               ),
             ),
-            const SizedBox(height: 36), // Jarak spasi 36 piksel
+            const SizedBox(height: 36),
 
             // =====================================================================
             // BAGIAN 3: INDIKATOR LOADING ANIMATIF & TEKS TIMER DINAMIS
             // =====================================================================
-            // Komponen/Widget SizedBox: Membatasi dimensi lingkaran indikator putar (28 x 28 dp)
             const SizedBox(
               width: 28,
               height: 28,
-              // Komponen/Widget CircularProgressIndicator: Animasi putaran loading standar Material 3
               child: CircularProgressIndicator(
-                color: Colors.amber, // Warna indikator putar: Emas cerah
-                strokeWidth: 3,      // Ketebalan garis putaran 3 piksel
+                color: Colors.amber,
+                strokeWidth: 3,
               ),
             ),
-            const SizedBox(height: 14), // Jarak spasi 14 piksel
-            // Komponen/Widget Text: Menampilkan status hitung mundur dengan teks yang diperbarui secara reaktif
+            const SizedBox(height: 14),
             Text(
-              'Menyiapkan sistem SmartKasir ($_durasiDetik detik)...', 
+              'Menyiapkan sistem SmartKasir ($_durasiDetik detik)...',
               style: const TextStyle(
                 fontSize: 12,
                 color: Colors.white70,
               ),
             ),
-            const SizedBox(height: 40), // Jarak pemisah ke footer
-            // Komponen/Widget Text: Catatan modul versi praktikum
+            const SizedBox(height: 40),
+
+            // =====================================================================
+            // BAGIAN 4: INFORMASI VERSI APLIKASI
+            // =====================================================================
             Text(
               'Versi 1.0.0 — Modul Pertemuan 10',
-              style: TextStyle(fontSize: 11, color: Colors.blue.shade200),
+              style: TextStyle(
+                fontSize: 11,
+                color: Colors.blue.shade200,
+              ),
             ),
           ],
         ),

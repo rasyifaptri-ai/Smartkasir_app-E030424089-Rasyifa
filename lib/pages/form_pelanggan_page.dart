@@ -153,7 +153,9 @@ class _FormPelangganPageState extends State<FormPelangganPage> {
 
       // 4. Mengambil titik koordinat GPS
       Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.high,
+      ),
       );
 
       if (!mounted) return;
